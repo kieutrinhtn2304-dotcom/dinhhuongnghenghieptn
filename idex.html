@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm định hướng nghề nghiệp</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f4f8;
+    margin:0;
+    padding:0;
+}
+
+.container{
+    max-width:800px;
+    margin:60px auto;
+    background:white;
+    padding:40px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+.option{
+    margin-bottom:10px;
+}
+
+.confirm{
+    margin-top:15px;
+    font-size:14px;
+    color:#444;
+    display:none;
+}
+
+.buttons{
+    margin-top:20px;
+}
+
+button{
+    padding:10px 20px;
+    margin-right:10px;
+    border:none;
+    background:#2c3e50;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#1a252f;
+}
+
+#loading{
+    display:none;
+    text-align:center;
+}
+
+.progress{
+    width:100%;
+    background:#ddd;
+    height:20px;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.progress-bar{
+    width:0%;
+    height:100%;
+    background:#2c3e50;
+    transition:width 4s linear;
+}
+
+#resultSection{
+    display:none;
+    text-align:center;
+}
+
+img{
+    max-width:220px;
+    margin-top:10px;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="quizSection">
+    <h2 id="questionTitle"></h2>
+    <div id="options"></div>
+    <div class="confirm" id="confirmBox"></div>
+
+    <div class="buttons">
+        <button onclick="prevQuestion()">Quay lại</button>
+        <button onclick="nextQuestion()">Tiếp theo</button>
+    </div>
+</div>
+
+<div id="loading">
+    <p>Đợi xíu nha đang phân tích tính cách của ní nèeee </p>
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</div>
+
+<div id="resultSection">
+    <p><strong>Cảm ơn bà đã làm bài test của nhóm tụi tui nhaaa 🤍</strong></p>
+    <div id="finalResult"></div>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+"Câu 1: Khi làm việc nhóm, bạn thường đảm nhận vai trò nào?",
+"Câu 2: Bạn cảm thấy hứng thú nhất khi tham gia hoạt động nào?",
+"Câu 3: Khi đối mặt với vấn đề phức tạp, bạn thường làm gì?",
+"Câu 4: Bạn mong muốn môi trường làm việc tương lai ra sao?",
+"Câu 5: Bạn thường được nhận xét nổi bật ở điểm nào?",
+"Câu 6: Bạn tự tin nhất khi thực hiện nhiệm vụ nào?",
+"Câu 7: Bạn quan tâm nhiều hơn đến yếu tố nào trong công việc?",
+"Câu 8: Bạn thích làm việc với đối tượng nào nhất?",
+"Câu 9: Khi đưa ra quyết định quan trọng, bạn dựa vào điều gì?",
+"Câu 10: Bạn muốn sản phẩm lao động của mình mang lại điều gì?",
+"Câu 11: Bạn học tốt nhất khi nào?",
+"Câu 12: Bạn cảm thấy hài lòng nhất khi nào?",
+"Câu 13: Bạn ưu tiên yếu tố nào trong tương lai?",
+"Câu 14: Nếu được chọn tự do, bạn sẽ chọn lĩnh vực nào?",
+"Câu 15: Bạn muốn công việc của mình phản ánh điều gì?"
+];
+
+const options = Array(15).fill([
+"Phân tích logic và lập kế hoạch",
+"Kết nối và hỗ trợ con người",
+"Sáng tạo ý tưởng mới",
+"Thực hành kỹ thuật chuyên môn"
+]);
+
+const funnyMessages = [
+"dữ nha ní",
+"Ok ghi nhận rùi đó ",
+"Bình tĩnh suy nghĩ lại hong ní ?",
+"ôi zối ồi bình tĩnh hoy nhé",
+" Chắc 100% chưa fen? Hay chỉ mới 36%",
+" hay ní ",
+" :) đọc kĩ câu hỏi nha fen ",
+" ye ye "
+];
+
+const memes = [
+"https://i.pinimg.com/736x/7a/e9/da/7ae9daa0c4cfbdbe90c1c48b124e08a5.jpg",
+"https://i.pinimg.com/736x/2f/7a/92/2f7a92c073cd8eac87fabe19a1cfaa36.jpg",
+"https://i.pinimg.com/736x/a4/fc/2f/a4fc2f3174b37d5d7a17a6b4208cb63b.jpg",
+"https://i.pinimg.com/736x/30/16/e9/3016e9070b85d4a7d309386ec4ff8288.jpg",
+"https://i.pinimg.com/736x/8a/0c/58/8a0c5872d06a29b057378a94e302c712.jpg",
+"https://i.pinimg.com/736x/0e/a5/29/0ea5299c0e0b1918f7de0697eea23063.jpg",
+"https://i.pinimg.com/1200x/ab/3f/67/ab3f67566822645fcdf052be8728b82d.jpg",
+"https://i.pinimg.com/1200x/c1/d4/c0/c1d4c01a72018859762653a91c4c5db4.jpg",
+"https://i.pinimg.com/1200x/aa/0d/43/aa0d43e70889f8fba71a542f2545b55f.jpg",
+"https://i.pinimg.com/736x/07/e0/4a/07e04a1114a06d25da9bbc7cc91049da.jpg",
+"https://i.pinimg.com/736x/52/2f/73/522f73e87ccaa7ecc8b617bc4f009309.jpg",
+"https://i.pinimg.com/736x/41/76/a8/4176a84e73003f7e00e2c76edb17da9c.jpg",
+"https://i.pinimg.com/1200x/bb/b9/1b/bbb91ba62336c2daad8efcaa3bcd4b66.jpg",
+"https://i.pinimg.com/736x/cb/d1/49/cbd149b479918a3d7a70c920a295cdea.jpg",
+];
+
+let current = 0;
+let answers = new Array(15).fill(null);
+
+function loadQuestion(){
+    document.getElementById("questionTitle").innerText = questions[current];
+    const optionBox = document.getElementById("options");
+    optionBox.innerHTML="";
+    document.getElementById("confirmBox").style.display="none";
+    document.getElementById("confirmBox").innerHTML="";
+
+    options[current].forEach((opt,i)=>{
+        optionBox.innerHTML += `
+        <div class="option">
+        <input type="radio" name="option" value="${i}"
+        ${answers[current]==i?"checked":""}
+        onchange="selectOption(${i})">
+        ${opt}
+        </div>`;
+    });
+}
+
+function selectOption(value){
+    answers[current] = value;
+
+    const msg = funnyMessages[Math.floor(Math.random()*funnyMessages.length)];
+    const meme = memes[current];
+
+    const box = document.getElementById("confirmBox");
+    box.innerHTML = `
+        <div>${msg}</div>
+        <img src="${meme}" width="150">
+    `;
+    box.style.display = "block";
+}
+
+function nextQuestion(){
+    if(answers[current]==null){
+        alert("Chọn đáp án đi ní 😭");
+        return;
+    }
+    if(current<14){
+        current++;
+        loadQuestion();
+    }else{
+        showResult();
+    }
+}
+
+function prevQuestion(){
+    if(current>0){
+        current--;
+        loadQuestion();
+    }
+}
+function showResult(){
+    document.getElementById("quizSection").style.display="none";
+    document.getElementById("loading").style.display="block";
+    document.getElementById("progressBar").style.width="100%";
+
+    setTimeout(()=>{
+        document.getElementById("loading").style.display="none";
+        document.getElementById("resultSection").style.display="block";
+
+        let tech=0,social=0,creative=0,technical=0;
+
+        answers.forEach(val=>{
+            if(val==0) tech++;
+            else if(val==1) social++;
+            else if(val==2) creative++;
+            else technical++;
+        });
+
+        let resultTitle="";
+        let advice="";
+        let meme="";
+
+        if(tech>=social && tech>=creative && tech>=technical){
+            resultTitle="Nhóm ngành Công nghệ – Phân tích dữ liệu";
+            advice="Bạn có tư duy logic, thích phân tích và đào sâu vấn đề. \
+Bạn phù hợp với các ngành như Công nghệ thông tin, Khoa học dữ liệu, Trí tuệ nhân tạo, An ninh mạng hoặc Phân tích hệ thống. \
+Lời khuyên dành cho bạn: hãy rèn luyện kỹ năng giải quyết vấn đề, học thêm về toán – logic – lập trình. \
+Nếu có cơ hội, hãy tham gia các khóa học code, robotics hoặc các dự án công nghệ thực tế để kiểm tra mức độ phù hợp của bản thân.";
+            meme="https://i.pinimg.com/736x/d9/86/80/d986806a9723793e00a9650cd5e03165.jpg";
+        }
+
+        else if(social>=tech && social>=creative && social>=technical){
+            resultTitle="Nhóm ngành Giáo dục – Tâm lý – Xã hội";
+            advice="Bạn có xu hướng quan tâm đến cảm xúc và sự phát triển của người khác. \
+Những ngành phù hợp gồm: Sư phạm, Tâm lý học, Công tác xã hội, Quản trị nhân sự hoặc Truyền thông cộng đồng. \
+Lời khuyên: hãy rèn luyện kỹ năng giao tiếp, lắng nghe và đồng cảm. \
+Tham gia hoạt động tình nguyện, câu lạc bộ hoặc làm việc nhóm sẽ giúp bạn phát triển rất nhanh.";
+            meme="https://i.pinimg.com/736x/db/3e/ac/db3eac6271fe1b11c96d48eb694ca798.jpg";
+        }
+
+        else if(creative>=tech && creative>=social && creative>=technical){
+            resultTitle="Nhóm ngành Thiết kế – Truyền thông – Sáng tạo";
+            advice="Bạn có trí tưởng tượng phong phú và thích tạo ra điều mới mẻ. \
+Phù hợp với các ngành như: Thiết kế đồ họa, Marketing, Truyền thông đa phương tiện, Nghệ thuật số, Sáng tạo nội dung. \
+Lời khuyên: hãy xây dựng portfolio cá nhân, luyện tư duy hình ảnh và thử nhiều phong cách khác nhau. \
+Đừng ngại thể hiện cá tính riêng của mình.";
+            meme="https://i.pinimg.com/736x/7f/73/b0/7f73b029029b004e9aec4af190179bb7.jpg";
+        }
+
+        else{
+            resultTitle="Nhóm ngành Kỹ thuật – Công nghệ ứng dụng";
+            advice="Bạn có xu hướng thực hành và thích nhìn thấy kết quả cụ thể. \
+Phù hợp với các ngành: Cơ khí, Điện – Điện tử, Kỹ thuật xây dựng, Công nghệ ô tô, Công nghệ sản xuất. \
+Lời khuyên: hãy rèn luyện tính chính xác, kiên trì và kỹ năng thực hành. \
+Tham gia các hoạt động thực tế sẽ giúp bạn hiểu rõ mình hơn.";
+            meme="https://i.pinimg.com/736x/18/a7/d3/18a7d3bd7ef737a2b8abe40de4baeb97.jpg";
+        }
+
+       document.getElementById("finalResult").innerHTML =
+"<h3>Kết quả của bạn: "+resultTitle+"</h3>"+
+"<p style='text-align:left; margin-top:15px;'>"+advice+"</p>"+
+"<div style='text-align:center;'>"+
+"<img src='"+meme+"' width='220'>"+
+"</div>";
+    },4000);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
